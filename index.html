@@ -1,0 +1,1675 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>RECOGIM — фитнес-зал из будущего</title>
+
+  <!-- Fonts (optional, still one HTML file) -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;800&family=Unbounded:wght@300;500;700&display=swap" rel="stylesheet">
+
+  <style>
+    :root{
+      --accent:#8B5CF6;
+      --bg0:#07040f;
+      --bg1:#0b0616;
+      --glass: rgba(255,255,255,.06);
+      --glass2: rgba(255,255,255,.085);
+      --stroke: rgba(255,255,255,.16);
+      --text: rgba(255,255,255,.86);
+      --muted: rgba(255,255,255,.62);
+      --shadow: 0 18px 60px rgba(0,0,0,.55);
+      --radius: 22px;
+      --mx: .5;
+      --my: .5;
+      --scroll: 0;
+    }
+
+    *{box-sizing:border-box}
+    html,body{height:100%}
+    body{
+      margin:0;
+      color:var(--text);
+      font-family: Inter, system-ui, -apple-system, Segoe UI, Roboto, Arial, sans-serif;
+      background:
+        radial-gradient(1200px 800px at calc(10% + (var(--mx) - .5) * 8%) calc(15% + (var(--my) - .5) * 8%), rgba(139,92,246,.25), transparent 65%),
+        radial-gradient(1000px 700px at calc(85% + (var(--mx) - .5) * -10%) calc(18% + (var(--my) - .5) * 10%), rgba(10,220,255,.12), transparent 60%),
+        radial-gradient(900px 700px at 45% 85%, rgba(255,40,190,.09), transparent 60%),
+        linear-gradient(180deg, var(--bg0), var(--bg1));
+      overflow-x:hidden;
+    }
+
+    a{color:inherit}
+    .wrap{max-width:1180px;margin:0 auto;padding:0 20px}
+    .topbar{
+      position:sticky; top:0; z-index:50;
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      background: linear-gradient(180deg, rgba(10,6,20,.75), rgba(10,6,20,.25));
+      border-bottom: 1px solid rgba(255,255,255,.08);
+    }
+    .topbar .row{
+      display:flex; align-items:center; justify-content:space-between;
+      gap:16px; padding:14px 0;
+    }
+
+    .brand{
+      display:flex; align-items:center; gap:10px; user-select:none;
+      font-family: Unbounded, Inter, system-ui;
+      letter-spacing:.14em;
+      text-transform:uppercase;
+      font-weight:700;
+      font-size:14px;
+      color:rgba(255,255,255,.9);
+    }
+    .brand .dot{
+      width:11px;height:11px;border-radius:999px;
+      background: radial-gradient(circle at 30% 30%, #fff, var(--accent) 40%, rgba(139,92,246,.25) 70%, transparent 72%);
+      box-shadow: 0 0 18px rgba(139,92,246,.85);
+    }
+
+    nav{
+      display:flex; gap:10px; flex-wrap:wrap; justify-content:flex-end;
+    }
+    .chip{
+      display:inline-flex; align-items:center; gap:8px;
+      padding:10px 12px;
+      border-radius:999px;
+      border:1px solid rgba(255,255,255,.10);
+      background: rgba(255,255,255,.03);
+      color:rgba(255,255,255,.78);
+      text-decoration:none;
+      font-size:12px;
+      transition: transform .18s ease, background .18s ease, border-color .18s ease;
+      will-change: transform;
+    }
+    .chip:hover{
+      transform: translateY(-1px);
+      border-color: rgba(139,92,246,.42);
+      background: rgba(139,92,246,.10);
+    }
+
+    .btn{
+      display:inline-flex; align-items:center; justify-content:center; gap:10px;
+      padding:12px 14px;
+      border-radius:999px;
+      border:1px solid rgba(255,255,255,.10);
+      background:
+        radial-gradient(120% 160% at 30% 20%, rgba(255,255,255,.18), transparent 55%),
+        linear-gradient(180deg, rgba(139,92,246,.42), rgba(139,92,246,.14));
+      color:#fff;
+      text-decoration:none;
+      font-weight:700;
+      letter-spacing:.02em;
+      box-shadow: 0 14px 44px rgba(139,92,246,.22);
+      transition: transform .18s ease, box-shadow .18s ease, filter .18s ease;
+      will-change: transform;
+    }
+    .btn:hover{transform: translateY(-1px); filter:saturate(1.05); box-shadow: 0 18px 60px rgba(139,92,246,.28)}
+    .btn.secondary{
+      background: rgba(255,255,255,.04);
+      box-shadow:none;
+      color:rgba(255,255,255,.82);
+    }
+    .btn.secondary:hover{border-color: rgba(255,255,255,.18); box-shadow: 0 18px 60px rgba(0,0,0,.35)}
+
+    /* Hero */
+    .hero{
+      position:relative;
+      min-height: 78vh;
+      padding: 34px 0 26px;
+      overflow:hidden;
+    }
+
+    /* 3D "space" */
+    .space{
+      position:absolute; inset:-40px -40px -80px -40px;
+      perspective: 1200px;
+      transform-style:preserve-3d;
+      pointer-events:none;
+      z-index:0;
+    }
+    .rect{
+      position:absolute;
+      border-radius: 18px;
+      border: 1px solid rgba(255,255,255,.12);
+      background:
+        radial-gradient(140% 180% at 20% 20%, rgba(255,255,255,.16), transparent 55%),
+        linear-gradient(180deg, rgba(139,92,246,.26), rgba(10,220,255,.08));
+      box-shadow:
+        0 18px 60px rgba(0,0,0,.55),
+        0 0 38px rgba(139,92,246,.18);
+      backdrop-filter: blur(10px);
+      -webkit-backdrop-filter: blur(10px);
+      transform-style:preserve-3d;
+      opacity:.9;
+      will-change: transform;
+    }
+    .rect::after{
+      content:"";
+      position:absolute; inset:-1px;
+      border-radius: inherit;
+      background: linear-gradient(90deg, rgba(139,92,246,.0), rgba(139,92,246,.35), rgba(10,220,255,.18), rgba(139,92,246,.0));
+      filter: blur(12px);
+      opacity:.35;
+      pointer-events:none;
+    }
+
+    .hero .grid{
+      position:relative;
+      z-index:1;
+      display:grid;
+      grid-template-columns: 1.2fr .8fr;
+      gap: 22px;
+      align-items:stretch;
+    }
+
+    .panel{
+      border-radius: var(--radius);
+      border:1px solid rgba(255,255,255,.10);
+      background: rgba(255,255,255,.03);
+      box-shadow: var(--shadow);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      overflow:hidden;
+      position:relative;
+    }
+    .panel::before{
+      content:"";
+      position:absolute; inset:-2px;
+      background:
+        radial-gradient(600px 340px at calc(20% + (var(--mx) - .5) * 25%) calc(10% + (var(--my) - .5) * 25%), rgba(139,92,246,.35), transparent 60%),
+        radial-gradient(520px 320px at 85% 0%, rgba(10,220,255,.14), transparent 58%),
+        radial-gradient(680px 360px at 60% 110%, rgba(255,40,190,.10), transparent 60%);
+      opacity:.9;
+      pointer-events:none;
+      filter: blur(10px);
+    }
+
+    .heroLeft{ padding: 22px 22px 18px; }
+    .heroRight{ padding: 18px; display:flex; flex-direction:column; gap:14px;}
+
+    .kicker{
+      display:flex; align-items:center; gap:10px; flex-wrap:wrap;
+      color:rgba(255,255,255,.72);
+      font-size:12px;
+      letter-spacing:.12em;
+      text-transform:uppercase;
+      user-select:none;
+      position:relative;
+      z-index:1;
+    }
+    .kicker .tag{
+      padding:8px 10px;
+      border-radius:999px;
+      background: rgba(255,255,255,.04);
+      border:1px solid rgba(255,255,255,.10);
+    }
+    .kicker .tag strong{
+      color:#fff;
+      text-shadow: 0 0 22px rgba(139,92,246,.5);
+    }
+
+    .logoStage{
+      margin-top: 12px;
+      border-radius: 20px;
+      border:1px solid rgba(255,255,255,.10);
+      background: rgba(0,0,0,.18);
+      overflow:hidden;
+      position:relative;
+      z-index:1;
+    }
+    canvas#logoCanvas{
+      width:100%;
+      height:240px;
+      display:block;
+    }
+
+    .heroTitleSR{
+      position:absolute; left:-9999px; top:-9999px;
+    }
+
+    .heroCopy{
+      position:relative; z-index:1;
+      margin-top: 12px;
+      display:flex;
+      flex-direction:column;
+      gap:10px;
+    }
+    .heroCopy h2{
+      margin:0;
+      font-family: Unbounded, Inter, system-ui;
+      font-size: clamp(20px, 2.0vw, 30px);
+      line-height:1.12;
+      letter-spacing:.01em;
+    }
+    .heroCopy p{
+      margin:0;
+      color:rgba(255,255,255,.74);
+      font-size:14px;
+      line-height:1.65;
+      max-width: 64ch;
+    }
+    .ctaRow{
+      display:flex; gap:10px; flex-wrap:wrap;
+      margin-top: 8px;
+    }
+
+    /* Futuristic metrics */
+    .metrics{
+      display:grid;
+      grid-template-columns: repeat(2, minmax(0,1fr));
+      gap:12px;
+    }
+    .metric{
+      padding:14px;
+      border-radius: 18px;
+      border:1px solid rgba(255,255,255,.10);
+      background: rgba(255,255,255,.03);
+      position:relative;
+      overflow:hidden;
+    }
+    .metric::before{
+      content:"";
+      position:absolute; inset:-2px;
+      background: radial-gradient(420px 240px at 0% 0%, rgba(139,92,246,.26), transparent 55%);
+      filter: blur(10px);
+      opacity:.9;
+      pointer-events:none;
+    }
+    .metric .k{
+      font-size:11px;
+      letter-spacing:.12em;
+      text-transform:uppercase;
+      color:rgba(255,255,255,.62);
+      position:relative; z-index:1;
+    }
+    .metric .v{
+      margin-top: 6px;
+      font-family: Unbounded, Inter, system-ui;
+      font-size: 18px;
+      position:relative; z-index:1;
+      text-shadow: 0 0 22px rgba(139,92,246,.35);
+    }
+    .metric .s{
+      margin-top: 6px;
+      color:rgba(255,255,255,.64);
+      font-size:12px;
+      line-height:1.45;
+      position:relative; z-index:1;
+    }
+
+    /* Sections */
+    section{padding: 34px 0}
+    .sectionHead{
+      display:flex; align-items:flex-end; justify-content:space-between;
+      gap:14px; margin-bottom: 14px;
+    }
+    .sectionHead h3{
+      margin:0;
+      font-family: Unbounded, Inter, system-ui;
+      font-size: 20px;
+      letter-spacing:.02em;
+    }
+    .sectionHead p{
+      margin:0;
+      color:rgba(255,255,255,.62);
+      font-size:13px;
+      line-height:1.55;
+      max-width: 62ch;
+    }
+
+    .cards{
+      display:grid;
+      grid-template-columns: repeat(12, 1fr);
+      gap: 14px;
+    }
+    .card{
+      grid-column: span 4;
+      border-radius: var(--radius);
+      border: 1px solid rgba(255,255,255,.10);
+      background: var(--glass);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      box-shadow: var(--shadow);
+      padding: 16px;
+      position:relative;
+      overflow:hidden;
+      transform-style:preserve-3d;
+      will-change: transform;
+    }
+    .card::before{
+      content:"";
+      position:absolute; inset:-2px;
+      background:
+        radial-gradient(520px 320px at calc(15% + (var(--mx) - .5) * 25%) calc(0% + (var(--my) - .5) * 20%), rgba(139,92,246,.26), transparent 58%),
+        radial-gradient(520px 320px at 100% 0%, rgba(10,220,255,.12), transparent 60%);
+      filter: blur(12px);
+      opacity:.8;
+      pointer-events:none;
+    }
+    .card h4{
+      margin:0 0 8px 0;
+      font-family: Unbounded, Inter, system-ui;
+      font-size: 15px;
+      line-height:1.25;
+      position:relative; z-index:1;
+    }
+    .card p{
+      margin:0;
+      color: rgba(255,255,255,.68);
+      font-size: 13px;
+      line-height: 1.6;
+      position:relative; z-index:1;
+    }
+    .card .meta{
+      display:flex; gap:10px; align-items:center; flex-wrap:wrap;
+      margin-bottom:10px;
+      position:relative; z-index:1;
+    }
+    .pill{
+      display:inline-flex; align-items:center; gap:8px;
+      padding:6px 10px;
+      border-radius:999px;
+      background: rgba(255,255,255,.04);
+      border:1px solid rgba(255,255,255,.10);
+      color: rgba(255,255,255,.70);
+      font-size: 11px;
+      letter-spacing:.08em;
+      text-transform:uppercase;
+    }
+    .pill .dot{
+      width:8px;height:8px;border-radius:999px;
+      background: var(--accent);
+      box-shadow: 0 0 18px rgba(139,92,246,.75);
+    }
+
+    .card .actions{
+      display:flex; gap:10px; flex-wrap:wrap;
+      margin-top: 12px;
+      position:relative; z-index:1;
+    }
+    .card .actions a{
+      font-size:12px;
+      padding:10px 12px;
+    }
+
+    /* Equipment */
+    .equip .card{grid-column: span 3; min-height: 180px}
+    .equipIcon{
+      width:42px; height:42px; border-radius: 14px;
+      display:grid; place-items:center;
+      border:1px solid rgba(255,255,255,.12);
+      background: rgba(255,255,255,.05);
+      box-shadow: 0 0 26px rgba(139,92,246,.18);
+      margin-bottom: 10px;
+      position:relative; z-index:1;
+    }
+    .equipIcon svg{opacity:.9}
+    .equip ul{margin:10px 0 0 0; padding:0 0 0 16px; color:rgba(255,255,255,.66); font-size:12.5px; line-height:1.55; position:relative; z-index:1;}
+    .equip li{margin:5px 0}
+
+    /* Legends */
+    .legendGrid{
+      display:grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 14px;
+    }
+    .legend{
+      border-radius: var(--radius);
+      border: 1px solid rgba(255,255,255,.10);
+      background: rgba(255,255,255,.03);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      box-shadow: var(--shadow);
+      padding: 16px;
+      overflow:hidden;
+      position:relative;
+    }
+    .legend::before{
+      content:"";
+      position:absolute; inset:-2px;
+      background:
+        radial-gradient(520px 340px at 0% 0%, rgba(139,92,246,.26), transparent 60%),
+        radial-gradient(520px 340px at 100% 0%, rgba(10,220,255,.12), transparent 62%);
+      filter: blur(14px);
+      opacity:.85;
+      pointer-events:none;
+    }
+    .legendRow{
+      display:flex; align-items:flex-start; justify-content:space-between; gap:12px;
+      position:relative; z-index:1;
+    }
+    .avatar{
+      width:54px;height:54px;border-radius:18px;
+      border:1px solid rgba(255,255,255,.12);
+      background:
+        radial-gradient(70% 90% at 30% 20%, rgba(255,255,255,.18), transparent 56%),
+        linear-gradient(135deg, rgba(139,92,246,.42), rgba(10,220,255,.12));
+      box-shadow: 0 0 36px rgba(139,92,246,.22);
+    }
+    .legend h4{
+      margin:0;
+      font-family: Unbounded, Inter, system-ui;
+      font-size: 16px;
+      line-height:1.2;
+    }
+    .legend .role{
+      margin-top: 6px;
+      color: rgba(255,255,255,.68);
+      font-size: 13px;
+      line-height:1.55;
+    }
+    .legend .bio{
+      margin-top: 10px;
+      color: rgba(255,255,255,.66);
+      font-size: 13px;
+      line-height: 1.65;
+      position:relative; z-index:1;
+    }
+
+    /* Program builder */
+    .builder{
+      border-radius: var(--radius);
+      border: 1px solid rgba(255,255,255,.10);
+      background: rgba(255,255,255,.03);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      box-shadow: var(--shadow);
+      overflow:hidden;
+    }
+    .builderInner{
+      display:grid;
+      grid-template-columns: .9fr 1.1fr;
+      gap: 14px;
+      padding: 16px;
+    }
+    .form{
+      border-radius: 18px;
+      border:1px solid rgba(255,255,255,.10);
+      background: rgba(255,255,255,.03);
+      padding: 14px;
+      position:relative;
+      overflow:hidden;
+    }
+    .form::before{
+      content:"";
+      position:absolute; inset:-2px;
+      background: radial-gradient(520px 340px at 0% 0%, rgba(139,92,246,.20), transparent 60%);
+      filter: blur(14px);
+      opacity:.85;
+      pointer-events:none;
+    }
+    .field{display:flex; flex-direction:column; gap:8px; margin-bottom: 12px; position:relative; z-index:1;}
+    label{font-size:12px; color:rgba(255,255,255,.62); letter-spacing:.08em; text-transform:uppercase}
+    select, input[type="range"], input[type="email"], input[type="text"]{
+      width:100%;
+      border-radius: 14px;
+      border:1px solid rgba(255,255,255,.12);
+      background: rgba(0,0,0,.22);
+      color: rgba(255,255,255,.86);
+      padding: 12px 12px;
+      outline:none;
+    }
+    input[type="range"]{padding: 10px 10px}
+    .rangeRow{display:flex; align-items:center; justify-content:space-between; gap:10px}
+    .rangeValue{font-family: Unbounded, Inter, system-ui; font-size: 13px; color: rgba(255,255,255,.82)}
+    .output{
+      border-radius: 18px;
+      border:1px solid rgba(255,255,255,.10);
+      background: rgba(255,255,255,.03);
+      padding: 14px;
+      position:relative;
+      overflow:hidden;
+      min-height: 260px;
+    }
+    .output::before{
+      content:"";
+      position:absolute; inset:-2px;
+      background:
+        radial-gradient(520px 340px at 100% 0%, rgba(10,220,255,.12), transparent 60%),
+        radial-gradient(620px 420px at 0% 100%, rgba(139,92,246,.20), transparent 62%);
+      filter: blur(14px);
+      opacity:.85;
+      pointer-events:none;
+    }
+    .output h4{
+      margin:0 0 10px 0;
+      font-family: Unbounded, Inter, system-ui;
+      font-size: 15px;
+      position:relative; z-index:1;
+    }
+    .plan{
+      position:relative; z-index:1;
+      display:flex; flex-direction:column; gap:10px;
+      color: rgba(255,255,255,.72);
+      font-size: 13px;
+      line-height: 1.6;
+    }
+    .day{
+      border-radius: 16px;
+      border:1px solid rgba(255,255,255,.10);
+      background: rgba(255,255,255,.03);
+      padding: 10px 12px;
+    }
+    .day .dTitle{
+      display:flex; align-items:center; justify-content:space-between; gap:10px;
+      font-family: Unbounded, Inter, system-ui;
+      color: rgba(255,255,255,.88);
+      font-size: 13px;
+    }
+    .day .dMeta{
+      margin-top: 6px;
+      color: rgba(255,255,255,.66);
+      font-size: 12.5px;
+    }
+    .spark{
+      display:inline-block;
+      width:10px;height:10px;border-radius:999px;
+      background: var(--accent);
+      box-shadow: 0 0 18px rgba(139,92,246,.75);
+      margin-right: 8px;
+      vertical-align: -1px;
+    }
+
+    /* Publications */
+    .pubs .card{grid-column: span 4; min-height: 220px}
+    .small{font-size:12px;color:rgba(255,255,255,.6); line-height:1.6}
+    .pubTitle{
+      margin: 0 0 8px 0;
+    }
+
+    /* Newsletter */
+    .newsletter{
+      border-radius: var(--radius);
+      border:1px solid rgba(255,255,255,.10);
+      background: rgba(255,255,255,.03);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      box-shadow: var(--shadow);
+      overflow:hidden;
+      position:relative;
+    }
+    .newsletter::before{
+      content:"";
+      position:absolute; inset:-2px;
+      background:
+        radial-gradient(600px 380px at 0% 0%, rgba(139,92,246,.28), transparent 60%),
+        radial-gradient(600px 380px at 100% 0%, rgba(10,220,255,.12), transparent 62%),
+        radial-gradient(680px 440px at 50% 130%, rgba(255,40,190,.10), transparent 60%);
+      filter: blur(14px);
+      opacity:.9;
+      pointer-events:none;
+    }
+    .newsletterInner{
+      position:relative; z-index:1;
+      padding: 18px;
+      display:flex;
+      align-items:center;
+      justify-content:space-between;
+      gap: 14px;
+      flex-wrap:wrap;
+    }
+    .newsletter h3{
+      margin:0;
+      font-family: Unbounded, Inter, system-ui;
+      font-size: 18px;
+    }
+    .newsletter p{margin:6px 0 0 0; color:rgba(255,255,255,.68); font-size:13px; line-height:1.55; max-width: 70ch;}
+    .newsForm{display:flex; gap:10px; flex-wrap:wrap; align-items:center}
+    .newsForm input[type="email"]{min-width: 260px}
+    .toast{
+      position: fixed;
+      left: 50%;
+      bottom: 18px;
+      transform: translateX(-50%);
+      z-index: 999;
+      padding: 12px 14px;
+      border-radius: 999px;
+      border:1px solid rgba(255,255,255,.12);
+      background: rgba(10,6,20,.82);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      box-shadow: var(--shadow);
+      color: rgba(255,255,255,.84);
+      font-size: 13px;
+      opacity: 0;
+      pointer-events:none;
+      transition: opacity .18s ease, transform .18s ease;
+    }
+    .toast.show{opacity:1; transform: translateX(-50%) translateY(-4px)}
+    footer{
+      padding: 32px 0 40px;
+      color: rgba(255,255,255,.56);
+      font-size: 12.5px;
+      line-height:1.7;
+    }
+
+    /* Reveal */
+    .reveal{opacity:0; transform: translateY(10px); transition: opacity .5s ease, transform .5s ease}
+    .reveal.on{opacity:1; transform: translateY(0)}
+
+    /* Responsive */
+    @media (max-width: 980px){
+      .hero .grid{grid-template-columns: 1fr; }
+      .metrics{grid-template-columns: 1fr 1fr}
+      .builderInner{grid-template-columns: 1fr}
+      .legendGrid{grid-template-columns: 1fr}
+      .card{grid-column: span 6}
+      .equip .card{grid-column: span 6}
+      .pubs .card{grid-column: span 6}
+    }
+    @media (max-width: 620px){
+      .metrics{grid-template-columns: 1fr}
+      .card, .equip .card, .pubs .card{grid-column: span 12}
+      .newsForm input[type="email"]{min-width: 100%}
+    }
+    @media (prefers-reduced-motion: reduce){
+      *{scroll-behavior:auto !important}
+      .rect{display:none}
+      .reveal{opacity:1; transform:none}
+    }
+  </style>
+</head>
+
+<body>
+  <div class="topbar">
+    <div class="wrap">
+      <div class="row">
+        <div class="brand" aria-label="RECOGIM">
+          <span class="dot" aria-hidden="true"></span>
+          <span>RECOGIM</span>
+        </div>
+
+        <nav aria-label="Навигация">
+          <a class="chip" href="#equip">Тренажёры</a>
+          <a class="chip" href="#program">Программа</a>
+          <a class="chip" href="#legends">Легенды</a>
+          <a class="chip" href="#pubs">Публикации</a>
+          <a class="btn" href="#pubs">Читать достижения</a>
+        </nav>
+      </div>
+    </div>
+  </div>
+
+  <header class="hero">
+    <div class="space" id="space" aria-hidden="true"></div>
+
+    <div class="wrap">
+      <div class="grid">
+        <div class="panel heroLeft reveal">
+          <div class="kicker">
+            <span class="tag">зал нового поколения</span>
+            <span class="tag">био-телеметрия <strong>в реальном времени</strong></span>
+            <span class="tag">3D-сцена: мышь + скролл</span>
+          </div>
+
+          <div class="logoStage" aria-label="Логотип RECOGIM из осколков">
+            <h1 class="heroTitleSR">RECOGIM</h1>
+            <canvas id="logoCanvas"></canvas>
+          </div>
+
+          <div class="heroCopy">
+            <h2>Фитнес-зал, который ощущается как симулятор будущего.</h2>
+            <p>
+              RECOGIM — это пространство, где тренировка измеряется не “повторами”, а
+              <b>нейро-активацией</b>, <b>коэффициентом восстановления</b>, <b>динамикой усилия</b> и
+              “калибровкой техники” в 3D. Здесь сила — это данные, а данные — это прогресс.
+            </p>
+
+            <div class="ctaRow">
+              <a class="btn" href="#program">Запустить программу подготовки</a>
+              <a class="btn secondary" href="#equip">Посмотреть тренажёры</a>
+              <a class="btn secondary" href="#pubs">Перейти к статьям</a>
+            </div>
+          </div>
+        </div>
+
+        <aside class="panel heroRight reveal">
+          <div class="metrics" aria-label="Футуристические метрики">
+            <div class="metric">
+              <div class="k">Quantum-Strength Index</div>
+              <div class="v" id="mQSI">—</div>
+              <div class="s">Сводная “подпись силы”: скорость штанги + устойчивость + рекрутирование мышц.</div>
+            </div>
+            <div class="metric">
+              <div class="k">Recovery Envelope</div>
+              <div class="v" id="mREC">—</div>
+              <div class="s">Окно восстановления: сон/HRV/нагрузка → персональный “зелёный коридор”.</div>
+            </div>
+            <div class="metric">
+              <div class="k">Form Fidelity</div>
+              <div class="v" id="mFORM">—</div>
+              <div class="s">Точность техники: 3D-трек + микрокоррекции → меньше травм, больше КПД.</div>
+            </div>
+            <div class="metric">
+              <div class="k">Adaptive Load</div>
+              <div class="v" id="mLOAD">—</div>
+              <div class="s">Сопротивление подстраивается “на лету” под вашу фазу движения и усталость.</div>
+            </div>
+          </div>
+
+          <div class="card" style="grid-column:span 12; margin-top: 14px;">
+            <div class="meta">
+              <span class="pill"><span class="dot"></span> RECOGIM / CORE</span>
+              <span class="pill">режим: ночной неон</span>
+            </div>
+            <h4>Почему это революционно</h4>
+            <p>
+              Вы не “ходите в зал”. Вы подключаетесь к системе, где каждое повторение становится
+              сигналом: техника, усилие, темп, восстановление — всё превращается в понятные действия.
+            </p>
+            <div class="actions">
+              <a class="btn secondary" href="#pubs">Открыть последние достижения</a>
+              <a class="btn" href="#newsletter">Подписаться на рассылку</a>
+            </div>
+          </div>
+        </aside>
+      </div>
+    </div>
+  </header>
+
+  <main>
+    <section id="equip" class="equip">
+      <div class="wrap">
+        <div class="sectionHead reveal">
+          <div>
+            <h3>Тренажёры, которые ощущаются как технологии</h3>
+            <p>Не просто железо — а “умные системы сопротивления”, 3D-поддержка техники и сценарии тренировок как в игре.</p>
+          </div>
+          <a class="btn secondary" href="#program">Запустить программу</a>
+        </div>
+
+        <div class="cards">
+          <article class="card reveal">
+            <div class="equipIcon" aria-hidden="true">
+              <svg width="22" height="22" viewBox="0 0 24 24" fill="none">
+                <path d="M6 8v8M18 8v8" stroke="currentColor" stroke-width="2" opacity=".9"/>
+                <path d="M6 12h12" stroke="currentColor" stroke-width="2"/>
+                <path d="M4 7h2v10H4V7Zm16 0h2v10h-2V7Z" fill="currentColor" opacity=".7"/>
+              </svg>
+            </div>
+            <h4>Smart-Rack “Violet Core”</h4>
+            <p>Силовая стойка с анализом траектории и “мягкими подсказками” по стабилизации.</p>
+            <ul>
+              <li>Скорость штанги и диапазоны мощности</li>
+              <li>Автоподбор рабочих весов по усталости</li>
+              <li>Режим “техника-щит” при риске срыва</li>
+            </ul>
+          </article>
+
+          <article class="card reveal">
+            <div class="equipIcon" aria-hidden="true">
+              <svg width="22" height="22" viewBox="0 0 24 24" fill="none">
+                <path d="M4 18c4-2 6-10 8-10s4 8 8 10" stroke="currentColor" stroke-width="2"/>
+                <path d="M4 6h16" stroke="currentColor" stroke-width="2" opacity=".8"/>
+              </svg>
+            </div>
+            <h4>AI-Row “Deep Pull”</h4>
+            <p>Гребля с биофидбеком: дыхание, пульс, темп и “экономичность” движения.</p>
+            <ul>
+              <li>Режим VR-маршрутов и интервалов</li>
+              <li>Авто-каденс под ваш ритм</li>
+              <li>Тренировка “сердце+сила” за 18 минут</li>
+            </ul>
+          </article>
+
+          <article class="card reveal">
+            <div class="equipIcon" aria-hidden="true">
+              <svg width="22" height="22" viewBox="0 0 24 24" fill="none">
+                <path d="M7 20V6l10 6-10 8Z" fill="currentColor" opacity=".8"/>
+              </svg>
+            </div>
+            <h4>Neuro-Tread “LightRun”</h4>
+            <p>Беговая дорожка со “смарт-ударом”: снижает нагрузку на суставы при усталости.</p>
+            <ul>
+              <li>Скан шага и асимметрий</li>
+              <li>Пульсовые “коридоры” восстановления</li>
+              <li>Сценарии: спринт / темп / аэробный</li>
+            </ul>
+          </article>
+
+          <article class="card reveal">
+            <div class="equipIcon" aria-hidden="true">
+              <svg width="22" height="22" viewBox="0 0 24 24" fill="none">
+                <path d="M6 17c2-6 10-6 12 0" stroke="currentColor" stroke-width="2"/>
+                <path d="M8 7h8" stroke="currentColor" stroke-width="2"/>
+                <path d="M12 7v10" stroke="currentColor" stroke-width="2" opacity=".8"/>
+              </svg>
+            </div>
+            <h4>Adaptive-Cable “Morph”</h4>
+            <p>Блочный тренажёр с изменяемой кривой сопротивления по фазам движения.</p>
+            <ul>
+              <li>Сопротивление “на пике” без читинга</li>
+              <li>Режимы: гипертрофия / сила / реабилитация</li>
+              <li>Сохранение профилей (как пресеты)</li>
+            </ul>
+          </article>
+
+          <article class="card reveal">
+            <div class="equipIcon" aria-hidden="true">
+              <svg width="22" height="22" viewBox="0 0 24 24" fill="none">
+                <path d="M5 19h14" stroke="currentColor" stroke-width="2"/>
+                <path d="M7 19V9l5-4 5 4v10" stroke="currentColor" stroke-width="2" opacity=".9"/>
+              </svg>
+            </div>
+            <h4>Leg-Press “Gravity Shift”</h4>
+            <p>Жим ногами, который меняет “угол гравитации” и нагрузку на квадрицепс/ягодицы.</p>
+            <ul>
+              <li>Быстрая настройка биомеханики</li>
+              <li>Контроль глубины и “колено-трек”</li>
+              <li>Сейф-режим от компрессии</li>
+            </ul>
+          </article>
+
+          <article class="card reveal">
+            <div class="equipIcon" aria-hidden="true">
+              <svg width="22" height="22" viewBox="0 0 24 24" fill="none">
+                <path d="M12 3v18" stroke="currentColor" stroke-width="2"/>
+                <path d="M5 10c4 0 10 0 14 0" stroke="currentColor" stroke-width="2" opacity=".85"/>
+                <path d="M6 14c4 0 8 0 12 0" stroke="currentColor" stroke-width="2" opacity=".6"/>
+              </svg>
+            </div>
+            <h4>Core-Lab “Stability Dome”</h4>
+            <p>Станция кора с баланс-полем: учит “держать корпус” под нагрузкой.</p>
+            <ul>
+              <li>3D-подсказки по дыханию/брейсингу</li>
+              <li>Анти-скручивание и анти-сгибание</li>
+              <li>Короткие протоколы 6–9 минут</li>
+            </ul>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <section id="program">
+      <div class="wrap">
+        <div class="sectionHead reveal">
+          <div>
+            <h3>Запусти свою программу подготовки</h3>
+            <p>Выберите цель и частоту — RECOGIM соберёт “протокол” с умным прогрессом и восстановлением.</p>
+          </div>
+          <a class="btn secondary" href="#pubs">Сначала читать достижения</a>
+        </div>
+
+        <div class="builder reveal">
+          <div class="builderInner">
+            <div class="form" aria-label="Конструктор программы">
+              <div class="field">
+                <label for="goal">Цель</label>
+                <select id="goal">
+                  <option value="strength">Сила (пауэр-фокус)</option>
+                  <option value="hypertrophy">Масса (гипертрофия)</option>
+                  <option value="endurance">Выносливость (метаболика)</option>
+                  <option value="recomp">Рекомпозиция (сила + форма)</option>
+                </select>
+              </div>
+
+              <div class="field">
+                <label for="level">Уровень</label>
+                <select id="level">
+                  <option value="beginner">Новичок</option>
+                  <option value="intermediate" selected>Опытный</option>
+                  <option value="advanced">Про</option>
+                </select>
+              </div>
+
+              <div class="field">
+                <label>Тренировок в неделю</label>
+                <div class="rangeRow">
+                  <input id="days" type="range" min="3" max="6" step="1" value="4" />
+                  <div class="rangeValue"><span id="daysVal">4</span>/нед</div>
+                </div>
+              </div>
+
+              <div class="field">
+                <label for="focus">Фокус недели</label>
+                <select id="focus">
+                  <option value="tech">Техника + устойчивость</option>
+                  <option value="power" selected>Сила + скорость</option>
+                  <option value="volume">Объём + плотность</option>
+                  <option value="recovery">Восстановление + мобилити</option>
+                </select>
+              </div>
+
+              <div class="ctaRow" style="margin-top: 6px; position:relative; z-index:1;">
+                <button class="btn" id="buildBtn" type="button">Запустить протокол</button>
+                <button class="btn secondary" id="calibrateBtn" type="button">Калибровка техники (30с)</button>
+              </div>
+
+              <p class="small" style="margin: 12px 0 0 0; position:relative; z-index:1;">
+                *Это демо-генератор. В реальном RECOGIM протокол подстраивается по телеметрии (сон/HRV/скорость).
+              </p>
+            </div>
+
+            <div class="output" aria-label="Сгенерированный план">
+              <h4><span class="spark"></span>Протокол недели</h4>
+              <div class="plan" id="plan">
+                Нажмите <b>“Запустить протокол”</b> — и RECOGIM соберёт программу прямо сейчас.
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section id="legends">
+      <div class="wrap">
+        <div class="sectionHead reveal">
+          <div>
+            <h3>Легенды силы</h3>
+            <p>Два ориентира для “силовой культуры”: дисциплина, техника и холодная уверенность в прогрессе.</p>
+          </div>
+          <a class="btn secondary" href="#program">Сгенерировать силовой протокол</a>
+        </div>
+
+        <div class="legendGrid">
+          <article class="legend reveal">
+            <div class="legendRow">
+              <div style="display:flex; gap:12px;">
+                <div class="avatar" aria-hidden="true"></div>
+                <div>
+                  <h4>Эд Коан</h4>
+                  <div class="role">Пауэрлифтер-эталон: техника как алгоритм</div>
+                </div>
+              </div>
+              <span class="pill"><span class="dot"></span> легенда</span>
+            </div>
+            <p class="bio">
+              RECOGIM вдохновлялся “классикой силы”: чистая техника, умная прогрессия, уважение к восстановлению.
+              Наш силовой протокол строит нагрузку так, чтобы вы “вышли” на прогресс без хаоса.
+            </p>
+          </article>
+
+          <article class="legend reveal">
+            <div class="legendRow">
+              <div style="display:flex; gap:12px;">
+                <div class="avatar" aria-hidden="true" style="background: radial-gradient(70% 90% at 30% 20%, rgba(255,255,255,.18), transparent 56%), linear-gradient(135deg, rgba(10,220,255,.18), rgba(139,92,246,.44));"></div>
+                <div>
+                  <h4>Аманда Лоуренс</h4>
+                  <div class="role">Сила + стабильность: школа идеальных повторений</div>
+                </div>
+              </div>
+              <span class="pill">точность</span>
+            </div>
+            <p class="bio">
+              Наша философия: “сильнее” — это не громче, а точнее. Мы усиливаем технику 3D-подсказками и
+              превращаем каждое повторение в качественный сигнал для роста.
+            </p>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <section id="pubs" class="pubs">
+      <div class="wrap">
+        <div class="sectionHead reveal">
+          <div>
+            <h3>Последние публикации — достижения в спорте</h3>
+            <p>
+              RECOGIM любит реальные рекорды и реальные истории: они доказывают, что “пределы” — это всего лишь настройки.
+              Выбирайте карточку и читайте.
+            </p>
+          </div>
+          <a class="btn" href="#newsletter">Подписка на дайджест</a>
+        </div>
+
+        <div class="cards" id="pubCards"></div>
+      </div>
+    </section>
+
+    <section id="newsletter">
+      <div class="wrap">
+        <div class="newsletter reveal">
+          <div class="newsletterInner">
+            <div>
+              <h3>Подписка на рассылку RECOGIM</h3>
+              <p>
+                Еженедельный дайджест: новые достижения спорта, протоколы тренировок, восстановление, техника.
+                Никакого спама — только прогресс.
+              </p>
+            </div>
+
+            <form class="newsForm" id="newsForm">
+              <input type="email" id="email" placeholder="ваш@email.com" autocomplete="email" required />
+              <button class="btn" type="submit">Подписаться</button>
+              <button class="btn secondary" type="button" id="demoFill">Заполнить демо</button>
+            </form>
+          </div>
+        </div>
+
+        <footer class="wrap">
+          <div class="small">
+            <b>RECOGIM</b> — демонстрационный лендинг “зала из будущего”.
+            Хотите адаптировать под реальный адрес/абонементы/цену/фото — просто замените тексты и блок публикаций.
+          </div>
+        </footer>
+      </div>
+    </section>
+  </main>
+
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+  <script>
+    /* -----------------------------
+      Futuristic UI: mouse parallax + scroll flip
+    ----------------------------- */
+    (function(){
+      const root = document.documentElement;
+      const setMouseVars = (x, y) => {
+        root.style.setProperty('--mx', x.toFixed(4));
+        root.style.setProperty('--my', y.toFixed(4));
+      };
+      window.addEventListener('mousemove', (e) => {
+        const x = e.clientX / Math.max(1, window.innerWidth);
+        const y = e.clientY / Math.max(1, window.innerHeight);
+        setMouseVars(x, y);
+      }, {passive:true});
+
+      const onScroll = () => {
+        root.style.setProperty('--scroll', (window.scrollY || 0));
+      };
+      window.addEventListener('scroll', onScroll, {passive:true});
+      onScroll();
+    })();
+
+    /* -----------------------------
+      3D Abstract rectangles (spin on mouse, flip on scroll)
+    ----------------------------- */
+    (function(){
+      const space = document.getElementById('space');
+      if (!space) return;
+
+      const rects = [];
+      const R = 16;
+
+      function rnd(a,b){ return a + Math.random()*(b-a); }
+      function makeRect(i){
+        const el = document.createElement('div');
+        el.className = 'rect';
+        const w = rnd(120, 320);
+        const h = rnd(60, 180);
+        const x = rnd(0, 100);
+        const y = rnd(0, 100);
+
+        el.style.width = w + 'px';
+        el.style.height = h + 'px';
+        el.style.left = `calc(${x}% - ${w/2}px)`;
+        el.style.top  = `calc(${y}% - ${h/2}px)`;
+
+        const z = rnd(-360, 260);
+        const rx = rnd(-38, 38);
+        const ry = rnd(-38, 38);
+        const rz = rnd(-18, 18);
+
+        const speed = rnd(0.3, 1.4);
+        const wobble = rnd(0.6, 1.5);
+
+        const obj = {el, base:{z, rx, ry, rz}, speed, wobble, i};
+        rects.push(obj);
+        space.appendChild(el);
+      }
+
+      for (let i=0;i<R;i++) makeRect(i);
+
+      let mx = .5, my = .5;
+      const root = document.documentElement;
+
+      function tick(t){
+        // read CSS variables (cheap)
+        const mxStr = getComputedStyle(root).getPropertyValue('--mx').trim();
+        const myStr = getComputedStyle(root).getPropertyValue('--my').trim();
+        mx = mxStr ? parseFloat(mxStr) : mx;
+        my = myStr ? parseFloat(myStr) : my;
+
+        const scroll = window.scrollY || 0;
+        const flip = Math.floor(scroll / 320) * 180; // "переворот" ступенями
+        const spinBase = (scroll * 0.03);
+
+        const px = (mx - .5);
+        const py = (my - .5);
+
+        rects.forEach((r, idx)=>{
+          const s = r.speed;
+          const w = r.wobble;
+
+          const rotX = r.base.rx + py * -22 + Math.sin(t*0.0006*s + idx) * 8*w;
+          const rotY = r.base.ry + px *  26 + Math.cos(t*0.00055*s + idx*1.3) * 10*w + flip;
+          const rotZ = r.base.rz + Math.sin(t*0.0004*s + idx*0.7) * 10 + spinBase;
+
+          const tz = r.base.z + Math.sin(t*0.0005*s + idx)*30;
+          const tx = px * 40 * (0.4 + idx/R);
+          const ty = py * 30 * (0.4 + (R-idx)/R);
+
+          r.el.style.transform =
+            `translate3d(${tx}px, ${ty}px, ${tz}px) rotateX(${rotX}deg) rotateY(${rotY}deg) rotateZ(${rotZ}deg)`;
+        });
+
+        requestAnimationFrame(tick);
+      }
+      requestAnimationFrame(tick);
+    })();
+
+    /* -----------------------------
+      Logo shards -> assemble -> float (canvas)
+    ----------------------------- */
+    (function(){
+      const canvas = document.getElementById('logoCanvas');
+      if (!canvas) return;
+      const ctx = canvas.getContext('2d');
+
+      let W=0,H=0, DPR=1;
+      let particles = [];
+      let state = {phase:'assemble', t0: performance.now()};
+
+      function resize(){
+        const rect = canvas.getBoundingClientRect();
+        DPR = Math.max(1, Math.min(2, window.devicePixelRatio || 1));
+        W = Math.max(320, Math.floor(rect.width * DPR));
+        H = Math.max(180, Math.floor(rect.height * DPR));
+        canvas.width = W; canvas.height = H;
+
+        buildParticles();
+      }
+
+      function buildParticles(){
+        particles = [];
+        const off = document.createElement('canvas');
+        off.width = W; off.height = H;
+        const o = off.getContext('2d');
+
+        // draw text mask
+        const text = 'RECOGIM';
+        const fontSize = Math.floor(Math.min(W * 0.19, 110 * DPR));
+        o.clearRect(0,0,W,H);
+        o.fillStyle = '#fff';
+        o.textAlign = 'center';
+        o.textBaseline = 'middle';
+        o.font = `700 ${fontSize}px Unbounded, Inter, system-ui`;
+
+        // slight stroke to widen sampling
+        o.lineWidth = Math.max(3, Math.floor(4*DPR));
+        o.strokeStyle = '#fff';
+        o.strokeText(text, W/2, H/2);
+        o.fillText(text, W/2, H/2);
+
+        const img = o.getImageData(0,0,W,H).data;
+
+        // sample points
+        const step = Math.max(4, Math.floor(6*DPR));
+        const targets = [];
+        for(let y=0;y<H;y+=step){
+          for(let x=0;x<W;x+=step){
+            const a = img[(y*W + x)*4 + 3];
+            if (a > 32) targets.push({x,y});
+          }
+        }
+
+        // pick limited number for performance
+        const maxP = Math.min(1400, Math.max(520, Math.floor(targets.length * 0.22)));
+        for (let i=0;i<maxP;i++){
+          const t = targets[(Math.random()*targets.length)|0];
+
+          const startEdge = Math.random();
+          let sx, sy;
+          if (startEdge < .25){ sx = -rnd(40,140)*DPR; sy = rnd(0,H); }
+          else if (startEdge < .5){ sx = W + rnd(40,140)*DPR; sy = rnd(0,H); }
+          else if (startEdge < .75){ sx = rnd(0,W); sy = -rnd(40,140)*DPR; }
+          else { sx = rnd(0,W); sy = H + rnd(40,140)*DPR; }
+
+          particles.push({
+            x: sx, y: sy,
+            tx: t.x, ty: t.y,
+            vx: 0, vy: 0,
+            seed: Math.random()*999,
+            size: rnd(0.9, 1.9) * DPR,
+            hue: rnd(260, 290), // violet-ish
+          });
+        }
+
+        state.phase = 'assemble';
+        state.t0 = performance.now();
+      }
+
+      function rnd(a,b){ return a + Math.random()*(b-a); }
+      function clamp(v,a,b){ return Math.max(a, Math.min(b,v)); }
+
+      function draw(now){
+        const dt = Math.min(34, now - (state.last || now));
+        state.last = now;
+
+        ctx.clearRect(0,0,W,H);
+
+        // soft background
+        const g = ctx.createRadialGradient(
+          W*(0.2 + (parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--mx')) - .5)*0.05),
+          H*(0.3 + (parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--my')) - .5)*0.05),
+          0,
+          W/2, H/2, Math.max(W,H)*0.7
+        );
+        g.addColorStop(0, 'rgba(139,92,246,0.18)');
+        g.addColorStop(0.35, 'rgba(10,220,255,0.05)');
+        g.addColorStop(1, 'rgba(0,0,0,0)');
+        ctx.fillStyle = g;
+        ctx.fillRect(0,0,W,H);
+
+        const t = (now - state.t0) / 1000;
+        const assemble = clamp(t / 1.4, 0, 1); // assemble progress
+        const ease = assemble<1 ? (1 - Math.pow(1-assemble, 3)) : 1;
+
+        // particles physics
+        const mx = parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--mx')) || .5;
+        const my = parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--my')) || .5;
+        const px = (mx - .5);
+        const py = (my - .5);
+
+        particles.forEach((p, i)=>{
+          // pull to target
+          const ax = (p.tx - p.x) * (0.020 + 0.010*ease);
+          const ay = (p.ty - p.y) * (0.020 + 0.010*ease);
+
+          // slight swirl + mouse field
+          const swirl = Math.sin((now*0.001 + p.seed) * 0.7) * (0.25*DPR);
+          p.vx = (p.vx + ax + swirl + px*0.12*DPR) * 0.86;
+          p.vy = (p.vy + ay - swirl + py*0.12*DPR) * 0.86;
+
+          p.x += p.vx * (dt/16.7);
+          p.y += p.vy * (dt/16.7);
+
+          // after assembled -> float
+          const floatAmp = (assemble>=1 ? 1 : 0) * (1.4*DPR);
+          const floatY = Math.sin((now*0.0016 + p.seed)*1.1) * floatAmp;
+
+          // draw shard as tiny rect (abstract “осколок”)
+          const alpha = 0.35 + 0.55*ease;
+          ctx.save();
+          ctx.translate(p.x, p.y + floatY);
+          ctx.rotate((now*0.001 + p.seed) * (assemble>=1 ? 0.15 : 0.45));
+          ctx.fillStyle = `hsla(${p.hue}, 95%, 70%, ${alpha})`;
+          ctx.shadowColor = 'rgba(139,92,246,0.55)';
+          ctx.shadowBlur = 10*DPR;
+          ctx.fillRect(-p.size*1.1, -p.size*0.6, p.size*2.2, p.size*1.2);
+          ctx.restore();
+        });
+
+        // outline text (контур) + slight hover
+        const hover = Math.sin(now*0.0012) * (assemble>=1 ? 1.3*DPR : 0);
+        ctx.save();
+        const fontSize = Math.floor(Math.min(W * 0.19, 110 * DPR));
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'middle';
+        ctx.font = `700 ${fontSize}px Unbounded, Inter, system-ui`;
+        ctx.lineWidth = Math.max(2, Math.floor(2.2*DPR));
+        ctx.strokeStyle = `rgba(255,255,255,${0.10 + 0.20*ease})`;
+        ctx.shadowColor = 'rgba(139,92,246,0.35)';
+        ctx.shadowBlur = 26*DPR;
+        ctx.strokeText('RECOGIM', W/2, H/2 + hover);
+        ctx.restore();
+
+        // subtle scanline
+        ctx.save();
+        ctx.globalAlpha = 0.10;
+        ctx.fillStyle = 'rgba(255,255,255,0.06)';
+        for(let y=0;y<H;y+=6*DPR){
+          ctx.fillRect(0,y,W,1);
+        }
+        ctx.restore();
+
+        requestAnimationFrame(draw);
+      }
+
+      window.addEventListener('resize', resize, {passive:true});
+      resize();
+      requestAnimationFrame(draw);
+    })();
+
+    /* -----------------------------
+      Metrics: animate futuristic values
+    ----------------------------- */
+    (function(){
+      const qsi = document.getElementById('mQSI');
+      const rec = document.getElementById('mREC');
+      const frm = document.getElementById('mFORM');
+      const lod = document.getElementById('mLOAD');
+      if(!qsi||!rec||!frm||!lod) return;
+
+      function pad(n){ return (n<10?'0':'')+n; }
+
+      function tick(){
+        const t = Date.now()/1000;
+        const v1 = 72 + Math.sin(t*0.9)*9 + Math.sin(t*0.23)*6;     // QSI
+        const v2 = 0.64 + (Math.sin(t*0.6+1.3)*0.11) + 0.08;        // REC
+        const v3 = 88 + Math.sin(t*0.7+2.0)*6;                      // FORM
+        const v4 = 1.10 + Math.sin(t*0.5+0.4)*0.18;                 // LOAD
+
+        qsi.textContent = Math.round(v1) + ' / 100';
+        rec.textContent = (v2).toFixed(2) + '×';
+        frm.textContent = Math.round(v3) + '%';
+        lod.textContent = (v4).toFixed(2) + '×';
+
+        requestAnimationFrame(tick);
+      }
+      requestAnimationFrame(tick);
+    })();
+
+    /* -----------------------------
+      Publications (6 cards) — real recent sports achievements
+    ----------------------------- */
+    const publications = [
+      {
+        cat: "Лёгкая атлетика",
+        date: "24 янв 2026",
+        title: "Джош Хоуи: мировой рекорд в помещении на 800 м (1:42.50)",
+        desc: "Исторический забег в Бостоне: рекорд, который держался почти три десятилетия.",
+        source: "Runner’s World / World Athletics",
+        url: "https://www.runnersworld.com/news/a70123637/josh-hoey-800-meter-world-record/",
+        cta: "Читать статью"
+      },
+      {
+        cat: "Лёгкая атлетика",
+        date: "янв 2026",
+        title: "Хоббс Кесслер: рекорд на 2000 м в помещении (Бостон)",
+        desc: "Рекордная гонка на NBIGP: скорость, тактика и финальный круг как удар молнии.",
+        source: "LetsRun",
+        url: "https://www.letsrun.com/news/2026/01/hobbs-kessler-smashes-2000m-indoor-world-record-at-new-balance-indoor-grand-prix/",
+        cta: "Открыть разбор"
+      },
+      {
+        cat: "Теннис",
+        date: "30 янв 2026",
+        title: "Джокович — самый возрастной финалист Australian Open (в Open era)",
+        desc: "Пятисетовик против Синнера: опыт, выносливость и хладнокровие в решающих геймах.",
+        source: "The Guardian",
+        url: "https://www.theguardian.com/sport/2026/jan/30/novak-djokovic-jannik-sinner-australian-open-semi-final-tennis",
+        cta: "Читать"
+      },
+      {
+        cat: "Теннис",
+        date: "1 фев 2026",
+        title: "Алькарас завершает карьерный Grand Slam, выиграв Australian Open",
+        desc: "Исторический момент: первая победа в Мельбурне и статус самого молодого обладателя Career Grand Slam.",
+        source: "ATP Tour",
+        url: "https://www.atptour.com/en/news/alcaraz-australian-open-2026-career-grand-slam",
+        cta: "Читать на ATP"
+      },
+      {
+        cat: "Гольф",
+        date: "29 янв – 1 фев 2026",
+        title: "Фермерс Иншуранс Оупен: охота за рекордным результатом турнира",
+        desc: "Сценарий “турнирного рекорда”: лидер идёт на историческую отметку по итогам четырёх раундов.",
+        source: "Golf Monthly",
+        url: "https://www.golfmonthly.com/news/how-to-watch-farmers-insurance-open-2026",
+        cta: "Открыть материал"
+      },
+      {
+        cat: "Тяжёлая атлетика",
+        date: "дек 2025",
+        title: "В Эр-Рияде падают мировые и континентальные рекорды",
+        desc: "Рекордные суммы и подъёмы на крупном старте: подтверждение, что силовые виды спорта ускоряются.",
+        source: "InsideTheGames",
+        url: "https://www.insidethegames.biz/articles/world-and-continental-records-fall",
+        cta: "Читать"
+      }
+    ];
+
+    (function(){
+      const pubRoot = document.getElementById('pubCards');
+      if(!pubRoot) return;
+
+      const frag = document.createDocumentFragment();
+      publications.forEach((p) => {
+        const el = document.createElement('article');
+        el.className = 'card reveal';
+        el.innerHTML = `
+          <div class="meta">
+            <span class="pill"><span class="dot"></span> ${p.cat}</span>
+            <span class="pill">${p.date}</span>
+          </div>
+          <h4 class="pubTitle">${p.title}</h4>
+          <p>${p.desc}</p>
+          <p class="small" style="margin-top:10px;">Источник: <b>${p.source}</b></p>
+          <div class="actions">
+            <a class="btn" href="${p.url}" target="_blank" rel="noopener noreferrer">${p.cta}</a>
+            <a class="btn secondary" href="#program">Запустить протокол</a>
+          </div>
+        `;
+        frag.appendChild(el);
+      });
+      pubRoot.appendChild(frag);
+    })();
+
+    /* -----------------------------
+      Program builder (demo “RECOGIM protocol”)
+    ----------------------------- */
+    (function(){
+      const goal = document.getElementById('goal');
+      const level = document.getElementById('level');
+      const focus = document.getElementById('focus');
+      const days = document.getElementById('days');
+      const daysVal = document.getElementById('daysVal');
+      const plan = document.getElementById('plan');
+      const buildBtn = document.getElementById('buildBtn');
+      const calibrateBtn = document.getElementById('calibrateBtn');
+
+      if(!goal||!level||!focus||!days||!plan||!buildBtn) return;
+
+      const dayNames = ["День 1","День 2","День 3","День 4","День 5","День 6"];
+
+      function toast(msg){
+        const t = document.getElementById('toast');
+        if(!t) return;
+        t.textContent = msg;
+        t.classList.add('show');
+        clearTimeout(toast._tm);
+        toast._tm = setTimeout(()=>t.classList.remove('show'), 2200);
+      }
+
+      function pick(objKey){
+        const g = goal.value;
+        const l = level.value;
+        const f = focus.value;
+        const D = parseInt(days.value,10);
+
+        // base intensity by level
+        const intensity = (l === 'beginner') ? 0.78 : (l === 'advanced') ? 0.92 : 0.85;
+        const density = (f === 'volume') ? 1.15 : (f === 'recovery') ? 0.85 : 1.0;
+
+        // templates per goal
+        const templates = {
+          strength: [
+            {title:"Силовой якорь",   main:["Присед","Жим","Тяга"],   acc:["Тяга в наклоне","Гиперэкстензии","Кор"], fin:"Скорость штанги + 6 мин мобилити"},
+            {title:"Скорость/мощность", main:["Жим (скоростной)","Присед (скоростной)"], acc:["Трицепс","Задняя дельта","Кор"], fin:"Спринт-интервалы 8×20с"},
+            {title:"Тяговой день",    main:["Тяга","Присед (легко)"], acc:["Подтягивания","Ягодичные","Кор"], fin:"Дыхание/брейсинг 7 мин"}
+          ],
+          hypertrophy: [
+            {title:"Ноги + ягодицы",  main:["Жим ногами","Румынская тяга"], acc:["Разгибания","Сгибания","Икры"], fin:"Памп-протокол 6 мин"},
+            {title:"Грудь + спина",   main:["Жим","Тяга блока"], acc:["Разводки","Гребля","Дельты"], fin:"Метаболика 10 мин"},
+            {title:"Плечи + руки",    main:["Жим вверх","Тяга к лицу"], acc:["Бицепс","Трицепс","Предплечья"], fin:"Кор-комплекс 7 мин"}
+          ],
+          endurance: [
+            {title:"Кардио-ядро",     main:["Гребля интервалы","Беговая темп"], acc:["Стабилизация","Мобилити"], fin:"Заминка HRV 8 мин"},
+            {title:"Метаболика",      main:["Круговая станция"], acc:["Техника прыжка","Кор"], fin:"Дыхание 4-7-8"},
+            {title:"Лактат-контроль", main:["Пороговые отрезки"], acc:["Силовая база"], fin:"Растяжка 10 мин"}
+          ],
+          recomp: [
+            {title:"Сила + форма",    main:["Присед","Жим"], acc:["Тяга","Плечи","Кор"], fin:"Интервалы 9 мин"},
+            {title:"Объём + плотность", main:["Жим ногами","Тяга блока"], acc:["Руки","Дельты","Кор"], fin:"Скан-мобилити 6 мин"},
+            {title:"Скорость + техника", main:["Скоростной жим","Скоростной присед"], acc:["Трицепс","Ягодицы","Кор"], fin:"Ходьба в горку 12 мин"}
+          ]
+        };
+
+        const tpls = templates[g];
+        const daysPlan = [];
+
+        for(let i=0;i<D;i++){
+          const base = tpls[i % tpls.length];
+          const loadPct = Math.round((intensity * density * (0.92 + 0.10*Math.sin(i+1))) * 100);
+          const tech = (f === 'tech') ? "3D-подсказки техники: ON" : "3D-подсказки техники: AUTO";
+          const rec = (f === 'recovery') ? "Восстановление усилено: сон+мобилити" : "Восстановление: стандарт";
+
+          daysPlan.push({
+            title: `${dayNames[i]} — ${base.title}`,
+            meta: `Нагрузка: ${loadPct}% · ${tech} · ${rec}`,
+            text: `<b>Основное:</b> ${base.main.join(" · ")}<br><b>Допол:</b> ${base.acc.join(" · ")}<br><b>Финиш:</b> ${base.fin}`
+          });
+        }
+
+        return daysPlan;
+      }
+
+      function render(daysPlan){
+        plan.innerHTML = daysPlan.map(d => `
+          <div class="day">
+            <div class="dTitle"><span>${d.title}</span><span class="pill">RECO-AI</span></div>
+            <div class="dMeta">${d.meta}</div>
+            <div class="dMeta" style="margin-top:8px;">${d.text}</div>
+          </div>
+        `).join('');
+      }
+
+      function build(){
+        const daysPlan = pick();
+        render(daysPlan);
+        toast("Протокол собран: тренируйся как в будущем.");
+        // micro scroll hint
+        plan.scrollIntoView({behavior:'smooth', block:'nearest'});
+      }
+
+      function calibrate(){
+        let left = 30;
+        toast("Калибровка: держи корпус и дыши спокойно…");
+        const t0 = performance.now();
+        const timer = setInterval(()=>{
+          left--;
+          if(left<=0){
+            clearInterval(timer);
+            toast("Калибровка завершена. Техника стабилизирована.");
+            return;
+          }
+        }, 1000);
+
+        // add a tiny calibration animation in the plan area
+        plan.innerHTML = `
+          <div class="day">
+            <div class="dTitle"><span>Калибровка техники</span><span class="pill"><span class="dot"></span> 30с</span></div>
+            <div class="dMeta" id="calLine">Скан: суставы · дыхание · траектория…</div>
+            <div class="dMeta" style="margin-top:8px;">
+              <b>Подсказка:</b> “ребра вниз”, “живот — как пояс”, “колени по треку”.<br>
+              RECOGIM подстроит сопротивление и диапазон, чтобы вы закрепили идеальный паттерн.
+            </div>
+          </div>
+        `;
+        const calLine = document.getElementById('calLine');
+        const phrases = [
+          "Скан: суставы · дыхание · траектория…",
+          "Профиль: устойчивость таза · колено-трек · стопа…",
+          "Сигнал: скорость штанги · паузы · контроль эксцентрики…",
+          "Готово: протокол можно запускать."
+        ];
+        let idx = 0;
+        const pulse = setInterval(()=>{
+          idx = (idx+1) % phrases.length;
+          if(calLine) calLine.textContent = phrases[idx];
+        }, 650);
+        setTimeout(()=>clearInterval(pulse), 3200);
+      }
+
+      days.addEventListener('input', ()=> daysVal.textContent = days.value, {passive:true});
+      buildBtn.addEventListener('click', build);
+      calibrateBtn.addEventListener('click', calibrate);
+
+      // autoplay a gentle “boot”
+      setTimeout(()=> {
+        daysVal.textContent = days.value;
+        // first-time auto build (subtle)
+        build();
+      }, 650);
+    })();
+
+    /* -----------------------------
+      Newsletter
+    ----------------------------- */
+    (function(){
+      const form = document.getElementById('newsForm');
+      const email = document.getElementById('email');
+      const demoFill = document.getElementById('demoFill');
+
+      function toast(msg){
+        const t = document.getElementById('toast');
+        if(!t) return;
+        t.textContent = msg;
+        t.classList.add('show');
+        clearTimeout(toast._tm);
+        toast._tm = setTimeout(()=>t.classList.remove('show'), 2200);
+      }
+
+      if(demoFill && email){
+        demoFill.addEventListener('click', ()=>{
+          email.value = "future@recogim.ai";
+          toast("Демо-email вставлен. Жми “Подписаться”.");
+        });
+      }
+
+      if(form && email){
+        form.addEventListener('submit', (e)=>{
+          e.preventDefault();
+          const v = (email.value||"").trim();
+          if(!v || !v.includes("@")){
+            toast("Похоже, email не похож на email 🙂");
+            return;
+          }
+          try { localStorage.setItem("recogim_newsletter", v); } catch(_){}
+          toast("Подписка активирована. Добро пожаловать в будущее.");
+          email.value = "";
+        });
+      }
+    })();
+
+    /* -----------------------------
+      Reveal on scroll
+    ----------------------------- */
+    (function(){
+      const els = Array.from(document.querySelectorAll('.reveal'));
+      if(!els.length) return;
+
+      const io = new IntersectionObserver((entries)=>{
+        entries.forEach(en=>{
+          if(en.isIntersecting) en.target.classList.add('on');
+        });
+      }, {threshold: 0.12});
+
+      els.forEach(el=>io.observe(el));
+    })();
+
+    /* -----------------------------
+      Extra: subtle 3D tilt on cards (mouse)
+    ----------------------------- */
+    (function(){
+      const cards = Array.from(document.querySelectorAll('.card, .legend'));
+      if(!cards.length) return;
+
+      let mx=.5, my=.5;
+      document.addEventListener('mousemove', (e)=>{
+        mx = e.clientX / Math.max(1, innerWidth);
+        my = e.clientY / Math.max(1, innerHeight);
+      }, {passive:true});
+
+      function raf(){
+        const px = (mx-.5), py=(my-.5);
+        const scroll = window.scrollY||0;
+        cards.forEach((c, i)=>{
+          const depth = 10 + (i%6)*2;
+          const rx = py * -6;
+          const ry = px *  8;
+          const lift = Math.sin((scroll*0.01) + i) * 0.6;
+          c.style.transform = `translateY(${lift}px) rotateX(${rx}deg) rotateY(${ry}deg)`;
+        });
+        requestAnimationFrame(raf);
+      }
+      requestAnimationFrame(raf);
+    })();
+  </script>
+</body>
+</html>
